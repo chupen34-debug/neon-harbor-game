@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071116">
+<title>霓虹港：午夜行动</title>
+<style>
+:root{color-scheme:dark;--ink:#eef8f5;--muted:#91a8a8;--cyan:#5eead4;--lime:#c9f36a;--red:#ff647c;--glass:rgba(7,17,22,.84)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081419;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI","Noto Sans SC",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#0b1d20}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 35%,rgba(2,9,13,.4) 100%);z-index:1}
+.hud{position:fixed;z-index:3;inset:0;pointer-events:none}
+.topbar{position:absolute;top:16px;left:18px;right:18px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.brand,.stat,.mission,.mapbox,.hint,.action-button{border:1px solid rgba(166,226,215,.16);background:var(--glass);backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.brand{padding:10px 14px;border-radius:14px;min-width:175px}.brandline{font-weight:900;letter-spacing:.13em;font-size:12px;color:var(--cyan)}.brandline span{color:var(--lime)}.subbrand{font-size:10px;color:#9eb3b1;letter-spacing:.16em;margin-top:3px}
+.stats{display:flex;gap:8px}.stat{padding:9px 12px;border-radius:12px;min-width:88px}.label{color:var(--muted);font-size:9px;letter-spacing:.13em;text-transform:uppercase}.value{font-size:15px;font-weight:800;margin-top:2px;white-space:nowrap}.money{color:var(--lime)}.speed{color:#f5f4de}.stars{color:#ffc857;letter-spacing:2px}
+.mission{position:absolute;top:83px;left:18px;width:min(300px,calc(100vw - 36px));padding:13px 15px;border-radius:14px}.eyebrow{color:var(--cyan);font-size:9px;letter-spacing:.2em;font-weight:800}.mission h1{font-size:15px;margin:5px 0 5px;letter-spacing:.02em}.mission p{margin:0;color:#a9bfbd;font-size:11px;line-height:1.45}.progress{height:4px;border-radius:8px;background:#1d3337;margin-top:10px;overflow:hidden}.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));width:0;transition:width .3s}
+.mapbox{position:absolute;right:18px;bottom:18px;width:164px;height:164px;border-radius:17px;overflow:hidden;padding:7px}.maptitle{position:absolute;left:13px;top:11px;font-size:8px;letter-spacing:.18em;color:#b9d4d0;z-index:2}.mapbox canvas{width:100%;height:100%;display:block;border-radius:12px}
+.hint{position:absolute;bottom:18px;left:18px;border-radius:12px;padding:10px 12px;font-size:10px;color:#b4c9c6;line-height:1.55}.keycap{display:inline-block;border:1px solid rgba(255,255,255,.25);border-radius:5px;padding:1px 5px;color:#f4fff9;font-size:9px;margin:0 2px;background:rgba(255,255,255,.06)}
+.controls-mobile{display:none;position:fixed;z-index:4;left:0;right:0;bottom:16px;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none}.pad,.action-pad{display:grid;gap:6px;pointer-events:auto}.pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px)}.action-pad{grid-template-columns:repeat(2,54px)}.touch-btn{border:1px solid rgba(255,255,255,.23);background:rgba(6,18,22,.72);color:white;border-radius:13px;font-weight:800;font-size:12px;backdrop-filter:blur(8px);box-shadow:0 5px 18px #0006;touch-action:none}.touch-btn:active,.touch-btn.on{background:#37d7be;color:#06201d}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.overlay{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,11,14,.54);backdrop-filter:blur(7px)}.overlay.hidden{display:none}.card{width:min(490px,100%);padding:28px;border-radius:23px;border:1px solid rgba(177,237,226,.22);background:linear-gradient(145deg,rgba(13,34,39,.97),rgba(6,17,23,.97));box-shadow:0 25px 100px #0009}.card .tag{color:var(--lime);font-weight:900;font-size:10px;letter-spacing:.24em}.card h2{font-size:34px;line-height:1.02;margin:12px 0 10px;letter-spacing:-.04em}.card p{color:#a9bfbd;line-height:1.65;font-size:13px;margin:0 0 18px}.mission-list{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}.chip{font-size:10px;color:#c8dbd7;padding:7px 9px;border:1px solid #365052;border-radius:9px;background:#0b1b20}.primary{pointer-events:auto;border:0;border-radius:12px;background:linear-gradient(100deg,#5eead4,#c9f36a);color:#08201d;padding:12px 18px;font-weight:950;letter-spacing:.04em;font-size:13px;cursor:pointer;box-shadow:0 8px 26px #5eead42e}.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.secondary{pointer-events:auto;border:1px solid #496266;border-radius:12px;background:#102328;color:#e9f6f2;padding:11px 16px;font-weight:800;cursor:pointer;margin-left:8px}.fineprint{font-size:9px!important;color:#79918f!important;margin-top:16px!important;margin-bottom:0!important}.notice{position:fixed;z-index:5;top:19px;left:50%;transform:translate(-50%,-20px);opacity:0;transition:.25s;pointer-events:none;padding:10px 14px;border-radius:11px;border:1px solid #5eead466;background:#091a1df0;color:#d8fff5;font-size:12px;box-shadow:0 8px 28px #0007}.notice.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:750px){.topbar{top:9px;left:9px;right:9px}.brand{min-width:0;padding:8px 10px}.brandline{font-size:10px}.subbrand{font-size:8px}.stats{gap:5px}.stat{min-width:0;padding:7px 8px}.stat .label{font-size:8px}.value{font-size:12px}.mission{top:70px;left:9px;width:210px;padding:10px 11px}.mission h1{font-size:13px}.mission p{font-size:10px}.mapbox{right:9px;bottom:106px;width:120px;height:120px}.hint{display:none}.controls-mobile{display:flex}.card{padding:23px}.card h2{font-size:30px}.maptitle{font-size:7px}}
+@media(min-width:751px) and (pointer:coarse){.controls-mobile{display:flex}.hint{display:none}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="霓虹港城市追逐游戏画面"></canvas><div class="vignette"></div>
+<div class="hud">
+ <div class="topbar">
+  <div class="brand"><div class="brandline">NIGHT SHIFT <span>06</span></div><div class="subbrand">NEON HARBOR · FREE ROAM</div></div>
+  <div class="stats">
+   <div class="stat"><div class="label">现金</div><div class="value money" id="cash">$ 0</div></div>
+   <div class="stat"><div class="label">通缉级别</div><div class="value stars" id="wanted">☆☆☆</div></div>
+   <div class="stat"><div class="label">速度</div><div class="value speed" id="speed">0 KM/H</div></div>
+  </div>
+ </div>
+ <section class="mission"><div class="eyebrow">夜班委托 · 01</div><h1 id="missionTitle">取回加密芯片</h1><p id="missionText">找到街区里的 3 枚芯片，再把车开回安全屋。</p><div class="progress"><i id="progressBar"></i></div></section>
+ <div class="mapbox"><div class="maptitle">NEON HARBOR / GPS</div><canvas id="minimap" width="150" height="150"></canvas></div>
+ <div class="hint"><span class="keycap">WASD</span> 移动 / 驾车　<span class="keycap">E</span> 上车 / 下车<br><span class="keycap">SHIFT</span> 冲刺　<span class="keycap">P</span> 暂停　<span class="keycap">R</span> 重来</div>
+</div>
+<div class="controls-mobile" aria-label="触屏控制">
+ <div class="pad"><button class="touch-btn up" data-key="ArrowUp">▲</button><button class="touch-btn left" data-key="ArrowLeft">◀</button><button class="touch-btn down" data-key="ArrowDown">▼</button><button class="touch-btn right" data-key="ArrowRight">▶</button></div>
+ <div class="action-pad"><button class="touch-btn" data-key="ShiftLeft">冲刺</button><button class="touch-btn" data-key="KeyE">上车</button></div>
+</div>
+<div class="notice" id="notice"></div>
+<div class="overlay" id="startOverlay"><div class="card"><div class="tag">NEON HARBOR · ORIGINAL PLAYABLE DEMO</div><h2>午夜行动</h2><p>一个霓虹海港，一辆旧跑车，三枚不该落进警察手里的加密芯片。穿过街区、躲开巡逻车，把委托带回安全屋。</p><div class="mission-list"><span class="chip">步行探索</span><span class="chip">驾驶与追逐</span><span class="chip">3 枚芯片</span><span class="chip">键盘 / 触屏</span></div><button class="primary" id="startBtn">开始行动</button><p class="fineprint">原创 2D 街机原型，非官方作品。目标：收集芯片并返回发光的安全屋标记。</p></div></div>
+<div class="overlay hidden" id="pauseOverlay"><div class="card"><div class="tag">行动暂停</div><h2>喘口气。</h2><p>霓虹港还在等你。按 P 或点击继续行动。</p><button class="primary" id="resumeBtn">继续行动</button><button class="secondary" id="restartBtn">重新开始</button></div></div>
+<div class="overlay hidden" id="endOverlay"><div class="card"><div class="tag" id="endTag">任务完成</div><h2 id="endTitle">芯片已送达。</h2><p id="endText">今晚的委托结清了。</p><button class="primary" id="againBtn">再玩一次</button></div></div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),mapCanvas=document.getElementById('minimap'),mctx=mapCanvas.getContext('2d');
+const W=2880,H=2880,STEP=480,ROAD=132,ROAD_CENTERS=Array.from({length:6},(_,i)=>240+i*STEP);
+let vw=innerWidth,vh=innerHeight,dpr=Math.min(devicePixelRatio||1,2),running=false,paused=false,ended=false,last=0,clock=0,toastTimer=0;
+function resize(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(vw*dpr);canvas.height=Math.round(vh*dpr);canvas.style.width=vw+'px';canvas.style.height=vh+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const keys=Object.create(null);let player,cars,police,pickups,buildings,parks,cam,missionCount,cash,health,gameTime,invuln,toast='',touchBlocked=false;
+const garage={x:240,y:240};
+function rnd(a,b){return a+Math.random()*(b-a)}
+function setup(){
+ player={x:300,y:240,angle:0,r:11,inCar:false,vehicle:null};
+ cars=[{x:402,y:240,angle:0,speed:0,max:320,color:'#56d6c3',police:false,occupied:false}];
+ police=[]; missionCount=0;cash=0;health=3;gameTime=0;invuln=0;ended=false;paused=false;cam={x:player.x,y:player.y};
+ pickups=[{x:720,y:720,taken:false},{x:1200,y:2160,taken:false},{x:2160,y:1200,taken:false}];
+ buildings=[];parks=[];
+ const roofColors=['#24494a','#26464a','#29444a','#1d3b40','#294c48','#34444a'];
+ for(let i=0;i<5;i++)for(let j=0;j<5;j++){
+  const x=ROAD_CENTERS[i]+ROAD/2+17,y=ROAD_CENTERS[j]+ROAD/2+17,cell=STEP-ROAD-34;
+  if((i*3+j*5)%7===1){parks.push({x,y,w:cell,h:cell,seed:i*9+j});continue}
+  let w1=126+((i+j)%3)*12,h1=142+((i*2+j)%3)*13,w2=108+((i*j+j+2)%3)*13,h2=105+((i+j*2)%3)*15;
+  buildings.push({x:x+12,y:y+12,w:w1,h:h1,color:roofColors[(i+j)%roofColors.length],name:['MOTEL','AUTO','MARKET','STUDIO','WAREHOUSE'][(i*2+j)%5]});
+  buildings.push({x:x+cell-w2-12,y:y+cell-h2-12,w:w2,h:h2,color:roofColors[(i+j+3)%roofColors.length],name:['NOVA','24H','TIDE','LUX','PORT'][(i+j*3)%5]});
+ }
+ document.getElementById('cash').textContent='$ 0';document.getElementById('wanted').textContent='☆☆☆';document.getElementById('speed').textContent='0 KM/H';document.getElementById('missionTitle').textContent='取回加密芯片';document.getElementById('missionText').textContent='找到街区里的 3 枚芯片，再把车开回安全屋。';document.getElementById('progressBar').style.width='0%';
+}
+setup();
+function circleRect(x,y,r,b){const nx=Math.max(b.x,Math.min(x,b.x+b.w)),ny=Math.max(b.y,Math.min(y,b.y+b.h));return (x-nx)**2+(y-ny)**2<r*r}
+function blocked(x,y,r){if(x<r||y<r||x>W-r||y>H-r)return true;return buildings.some(b=>circleRect(x,y,r,b))}
+function moveOnFoot(dx,dy){let nx=player.x+dx;if(!blocked(nx,player.y,player.r))player.x=nx;let ny=player.y+dy;if(!blocked(player.x,ny,player.r))player.y=ny}
+function near(a,b,d){return Math.hypot(a.x-b.x,a.y-b.y)<d}
+function pop(msg){const n=document.getElementById('notice');n.textContent=msg;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),1900)}
+function toggleCar(){if(!running||paused||ended)return;
+ if(player.inCar){const c=player.vehicle;const sx=c.x-Math.sin(c.angle)*30,sy=c.y+Math.cos(c.angle)*30;if(!blocked(sx,sy,player.r)){player.x=sx;player.y=sy;c.occupied=false;player.inCar=false;player.vehicle=null;pop('下车了。留意巡逻车。')}return}
+ const c=cars.find(v=>!v.police&&!v.occupied&&near(player,v,54));if(c){player.inCar=true;player.vehicle=c;c.occupied=true;pop('引擎启动。W 加速，A / D 转向。')}else pop('附近没有可驾驶的车。')
+}
+function spawnPolice(){if(police.length>=Math.min(3,missionCount))return;let node=ROAD_CENTERS[Math.floor(Math.random()*ROAD_CENTERS.length)];let row=ROAD_CENTERS[Math.floor(Math.random()*ROAD_CENTERS.length)];if(Math.hypot(node-player.x,row-player.y)<500){node=ROAD_CENTERS[5];row=ROAD_CENTERS[0]}
+ police.push({x:node,y:row,angle:Math.PI,speed:0,max:185+missionCount*18,color:'#ff5e74',police:true,occupied:false,stun:0})}
+function completeMission(){ended=true;document.getElementById('endTag').textContent='委托完成 · 安全屋';document.getElementById('endTitle').textContent='芯片已送达。';document.getElementById('endText').textContent=`三枚加密芯片安全到手。你带着 $${cash.toLocaleString()} 回到了港区。`;document.getElementById('endOverlay').classList.remove('hidden')}
+function caught(){if(invuln>0)return;health--;invuln=2.3;cash=Math.max(0,cash-150);pop('巡逻车撞上你了！扣除 $150，剩余生命 '+health);
+ if(health<=0){ended=true;document.getElementById('endTag').textContent='行动结束';document.getElementById('endTitle').textContent='今晚先撤。';document.getElementById('endText').textContent=`你带回了 ${missionCount} 枚芯片和 $${cash}。补充体力后再回来。`;document.getElementById('endOverlay').classList.remove('hidden');return}
+ const v=player.vehicle;if(player.inCar&&v){v.x=garage.x+150;v.y=garage.y;v.angle=0;v.speed=0}player.x=garage.x+60;player.y=garage.y;cam.x=player.x;cam.y=player.y;
+}
+function update(dt){if(!running||paused||ended)return;gameTime+=dt;clock+=dt;if(invuln>0)invuln-=dt;
+ const up=keys.KeyW||keys.ArrowUp,down=keys.KeyS||keys.ArrowDown,left=keys.KeyA||keys.ArrowLeft,right=keys.KeyD||keys.ArrowRight,sprint=keys.ShiftLeft||keys.ShiftRight;
+ if(player.inCar){const c=player.vehicle;const steer=(right?1:0)-(left?1:0);if(up)c.speed=Math.min(c.max,c.speed+390*dt);if(down)c.speed=Math.max(-c.max*.36,c.speed-520*dt);if(!up&&!down)c.speed*=Math.pow(.976,dt*60);c.angle+=steer*dt*(1.7+Math.min(Math.abs(c.speed)/125,1.1))*(c.speed<0?-1:1);
+  const nx=c.x+Math.cos(c.angle)*c.speed*dt,ny=c.y+Math.sin(c.angle)*c.speed*dt;if(!blocked(nx,ny,17)){c.x=nx;c.y=ny}else{c.speed*=-.22;pop('小心撞车！');}player.x=c.x;player.y=c.y;player.angle=c.angle;
+ }else{let ix=(right?1:0)-(left?1:0),iy=(down?1:0)-(up?1:0),mag=Math.hypot(ix,iy);if(mag){ix/=mag;iy/=mag;const speed=sprint?178:123;player.angle=Math.atan2(iy,ix);moveOnFoot(ix*speed*dt,iy*speed*dt)}}
+ // Contact with parked and police vehicles.
+ for(const c of cars)if(c!==player.vehicle&&near(player,c,25)&&player.inCar&&Math.abs(player.vehicle.speed)>150){player.vehicle.speed*=.68}
+ for(const p of police){let target=player;const dx=target.x-p.x,dy=target.y-p.y,dist=Math.hypot(dx,dy);if(dist>10){const desired=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(desired-p.angle),Math.cos(desired-p.angle));p.angle+=Math.max(-2.1*dt,Math.min(2.1*dt,diff));p.speed=Math.min(p.max,p.speed+175*dt);const nx=p.x+Math.cos(p.angle)*p.speed*dt,ny=p.y+Math.sin(p.angle)*p.speed*dt;if(!blocked(nx,ny,17)){p.x=nx;p.y=ny}else{p.angle+=Math.PI*.42;p.speed*=.38}}
+  if(dist<(player.inCar?34:29)&&invuln<=0)caught();
+ }
+ for(const q of pickups)if(!q.taken&&near(player,q,player.inCar?40:25)){q.taken=true;missionCount++;cash+=750;spawnPolice();document.getElementById('cash').textContent='$ '+cash.toLocaleString();document.getElementById('missionText').textContent=missionCount<3?`芯片 ${missionCount}/3 已到手。继续找下一枚，注意警灯。`:'芯片齐了！把车开回西南角的安全屋。';document.getElementById('missionTitle').textContent=missionCount<3?'继续收集芯片':'返回安全屋';document.getElementById('progressBar').style.width=(missionCount/3*100)+'%';pop('芯片 '+missionCount+'/3 · +$750 · 通缉级别上升');}
+ if(missionCount>=3&&near(player,garage,70)){completeMission()}
+ cam.x+=(player.x-cam.x)*Math.min(1,dt*5);cam.y+=(player.y-cam.y)*Math.min(1,dt*5);
+ document.getElementById('wanted').textContent='★'.repeat(Math.min(3,missionCount))+'☆'.repeat(3-Math.min(3,missionCount));document.getElementById('speed').textContent=player.inCar?Math.round(Math.abs(player.vehicle.speed)*.42)+' KM/H':'0 KM/H';
+}
+function drawRoads(){ctx.fillStyle='#143036';ctx.fillRect(0,0,W,H);
+ // paved city blocks and sidewalks
+ for(let i=0;i<5;i++)for(let j=0;j<5;j++){const x=ROAD_CENTERS[i]+ROAD/2,y=ROAD_CENTERS[j]+ROAD/2,w=STEP-ROAD,h=STEP-ROAD;ctx.fillStyle='#697b6c';ctx.fillRect(x,y,w,h);ctx.fillStyle='#738773';ctx.fillRect(x+7,y+7,w-14,h-14);ctx.strokeStyle='rgba(226,235,193,.13)';ctx.lineWidth=2;ctx.strokeRect(x+10,y+10,w-20,h-20)}
+ // roads
+ for(const c of ROAD_CENTERS){ctx.fillStyle='#26353b';ctx.fillRect(c-ROAD/2,0,ROAD,H);ctx.fillRect(0,c-ROAD/2,W,ROAD);ctx.fillStyle='#34444a';ctx.fillRect(c-ROAD/2+5,0,ROAD-10,H);ctx.fillRect(0,c-ROAD/2+5,W,ROAD-10);
+  ctx.strokeStyle='rgba(208,221,193,.48)';ctx.lineWidth=2;ctx.setLineDash([18,20]);ctx.beginPath();ctx.moveTo(c,0);ctx.lineTo(c,H);ctx.moveTo(0,c);ctx.lineTo(W,c);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(127,191,166,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c-ROAD/2+10,0);ctx.lineTo(c-ROAD/2+10,H);ctx.moveTo(c+ROAD/2-10,0);ctx.lineTo(c+ROAD/2-10,H);ctx.moveTo(0,c-ROAD/2+10);ctx.lineTo(W,c-ROAD/2+10);ctx.moveTo(0,c+ROAD/2-10);ctx.lineTo(W,c+ROAD/2-10);ctx.stroke();
+ }
+ // crosswalk stripes
+ for(const x of ROAD_CENTERS)for(const y of ROAD_CENTERS){ctx.fillStyle='rgba(205,222,209,.32)';for(let k=-3;k<=3;k++){ctx.fillRect(x-ROAD/2+12+k*10,y-ROAD/2+5,5,23);ctx.fillRect(x-ROAD/2+12+k*10,y+ROAD/2-28,5,23);ctx.fillRect(x-ROAD/2+5,y-ROAD/2+12+k*10,23,5);ctx.fillRect(x+ROAD/2-28,y-ROAD/2+12+k*10,23,5)}}
+ // curb and district labels
+ for(const p of parks)drawPark(p);
+ for(const b of buildings)drawBuilding(b);
+ ctx.save();ctx.globalAlpha=.4;ctx.fillStyle='#a9d5c8';ctx.font='700 21px system-ui';ctx.letterSpacing='5px';ctx.fillText('OLD DOCKS',75,1390);ctx.fillText('NOVA DISTRICT',2370,895);ctx.fillText('EAST MARKET',1870,2570);ctx.restore();
+}
+function drawBuilding(b){ctx.save();ctx.fillStyle='rgba(5,13,16,.35)';ctx.fillRect(b.x+8,b.y+11,b.w,b.h);ctx.fillStyle='#b2ad8d';ctx.fillRect(b.x-5,b.y-5,b.w+10,b.h+10);ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='rgba(207,236,206,.11)';ctx.fillRect(b.x+7,b.y+7,b.w-14,7);ctx.fillStyle='rgba(2,12,15,.25)';ctx.fillRect(b.x+8,b.y+b.h-19,b.w-16,10);
+ // rooftop units
+ ctx.fillStyle='#55736c';ctx.fillRect(b.x+b.w*.16,b.y+b.h*.2,25,19);ctx.fillRect(b.x+b.w*.68,b.y+b.h*.64,20,14);ctx.strokeStyle='rgba(182,233,198,.23)';ctx.strokeRect(b.x+b.w*.16,b.y+b.h*.2,25,19);
+ ctx.fillStyle='#d6e7c3';ctx.font='700 8px system-ui';ctx.textAlign='center';ctx.fillText(b.name,b.x+b.w/2,b.y+b.h/2+2);ctx.restore()}
+function drawTree(x,y,r=8){ctx.fillStyle='rgba(4,13,12,.34)';ctx.beginPath();ctx.ellipse(x+3,y+5,r+2,r*.65,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#325d4b';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#497855';ctx.beginPath();ctx.arc(x-2,y-2,r*.65,0,Math.PI*2);ctx.fill()}
+function drawPark(p){ctx.fillStyle='#82936f';ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#4b7257';ctx.fillRect(p.x+12,p.y+12,p.w-24,p.h-24);ctx.strokeStyle='#c2c29a';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(p.x+20,p.y+p.h/2);ctx.lineTo(p.x+p.w-20,p.y+p.h/2);ctx.moveTo(p.x+p.w/2,p.y+20);ctx.lineTo(p.x+p.w/2,p.y+p.h-20);ctx.stroke();for(let n=0;n<12;n++){const tx=p.x+26+(n*47)%Math.max(40,p.w-52),ty=p.y+27+(n*71)%Math.max(40,p.h-54);drawTree(tx,ty,7+(n%3))}}
+function drawGarage(){const x=garage.x,y=garage.y;ctx.save();ctx.globalAlpha=.75+.25*Math.sin(clock*3);ctx.strokeStyle='#c9f36a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,37,0,Math.PI*2);ctx.stroke();ctx.fillStyle='rgba(201,243,106,.12)';ctx.beginPath();ctx.arc(x,y,30,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e6ff9b';ctx.font='900 9px system-ui';ctx.textAlign='center';ctx.fillText('SAFEHOUSE',x,y-49);ctx.restore()}
+function drawPickup(q){if(q.taken)return;const bob=Math.sin(clock*3+q.x*.01)*5;ctx.save();ctx.translate(q.x,q.y+bob);ctx.shadowColor='#66fff0';ctx.shadowBlur=23;ctx.fillStyle='#58f5df';ctx.rotate(Math.PI/4);ctx.fillRect(-10,-10,20,20);ctx.shadowBlur=0;ctx.rotate(-Math.PI/4);ctx.fillStyle='#0a3237';ctx.fillRect(-4,-6,8,12);ctx.fillStyle='#dcfff5';ctx.font='800 8px system-ui';ctx.textAlign='center';ctx.fillText('DATA',0,27);ctx.restore()}
+function vehicleShape(v){ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.angle);ctx.shadowColor=v.police?'#ff6278':'#000';ctx.shadowBlur=v.police?12:6;ctx.fillStyle='#091316';ctx.fillRect(-22,-13,11,5);ctx.fillRect(11,-13,11,5);ctx.fillRect(-22,8,11,5);ctx.fillRect(11,8,11,5);ctx.shadowBlur=0;ctx.fillStyle=v.color;ctx.beginPath();ctx.roundRect(-23,-10,46,20,6);ctx.fill();ctx.fillStyle=v.police?'#eaf1e9':'#b4dbcf';ctx.beginPath();ctx.roundRect(-7,-8,17,16,4);ctx.fill();ctx.fillStyle='#29474d';ctx.fillRect(-5,-7,7,14);ctx.fillStyle='#eaffed';ctx.fillRect(17,-7,4,5);ctx.fillStyle='#ff8f83';ctx.fillRect(-22,-7,3,5);if(v.police){ctx.fillStyle=Math.sin(clock*12)>0?'#fd5970':'#4bd9ff';ctx.fillRect(-3,-11,8,3);ctx.fillStyle='#f3d45e';ctx.font='900 5px system-ui';ctx.textAlign='center';ctx.fillText('POLICE',2,2)}ctx.restore()}
+function drawPlayer(){if(player.inCar)return;ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);if(invuln>0&&Math.sin(clock*18)>0)ctx.globalAlpha=.45;ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(1,4,10,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0c37f';ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#3c2432';ctx.beginPath();ctx.arc(1,-2,8,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#5eead4';ctx.fillRect(5,-3,6,6);ctx.restore()}
+function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);ctx.save();ctx.translate(vw/2-cam.x,vh/2-cam.y);drawRoads();drawGarage();pickups.forEach(drawPickup);cars.forEach(vehicleShape);police.forEach(vehicleShape);drawPlayer();ctx.restore();drawMinimap();}
+function drawMinimap(){const w=150,h=150;mctx.clearRect(0,0,w,h);mctx.fillStyle='#0b1a1d';mctx.fillRect(0,0,w,h);const sx=w/W,sy=h/H;mctx.fillStyle='#35474a';for(const c of ROAD_CENTERS){mctx.fillRect((c-ROAD/2)*sx,0,ROAD*sx,h);mctx.fillRect(0,(c-ROAD/2)*sy,w,ROAD*sy)}mctx.fillStyle='#607762';for(let i=0;i<5;i++)for(let j=0;j<5;j++)mctx.fillRect((ROAD_CENTERS[i]+ROAD/2+10)*sx,(ROAD_CENTERS[j]+ROAD/2+10)*sy,(STEP-ROAD-20)*sx,(STEP-ROAD-20)*sy);mctx.fillStyle='#c9f36a';mctx.beginPath();mctx.arc(garage.x*sx,garage.y*sy,3.3,0,Math.PI*2);mctx.fill();for(const q of pickups)if(!q.taken){mctx.fillStyle='#61f4dd';mctx.fillRect(q.x*sx-2,q.y*sy-2,4,4)}mctx.fillStyle='#ff5e74';police.forEach(p=>{mctx.beginPath();mctx.arc(p.x*sx,p.y*sy,2.5,0,Math.PI*2);mctx.fill()});mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(player.x*sx,player.y*sy,3,0,Math.PI*2);mctx.fill();mctx.strokeStyle='rgba(179,222,210,.35)';mctx.lineWidth=1;mctx.strokeRect(.5,.5,w-1,h-1)}
+function frame(now){const dt=Math.min(.035,(now-last)/1000||0);last=now;if(running&&!paused)update(dt);draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function startGame(){document.getElementById('startOverlay').classList.add('hidden');document.getElementById('endOverlay').classList.add('hidden');document.getElementById('pauseOverlay').classList.add('hidden');setup();running=true;paused=false;last=performance.now();pop('行动开始。先去附近找辆车，或直接徒步探索。')}
+function togglePause(){if(!running||ended)return;paused=!paused;document.getElementById('pauseOverlay').classList.toggle('hidden',!paused)}
+document.getElementById('startBtn').addEventListener('click',startGame);document.getElementById('againBtn').addEventListener('click',startGame);document.getElementById('resumeBtn').addEventListener('click',togglePause);document.getElementById('restartBtn').addEventListener('click',startGame);
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(!keys[e.code]){if(e.code==='KeyE')toggleCar();if(e.code==='KeyP')togglePause();if(e.code==='KeyR'&&running)startGame()}keys[e.code]=true});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+document.querySelectorAll('.touch-btn').forEach(btn=>{const key=btn.dataset.key;const down=e=>{e.preventDefault();keys[key]=true;btn.classList.add('on');if(key==='KeyE')toggleCar()};const up=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('on')};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up)});
+})();
+</script>
+</body>
+</html>
